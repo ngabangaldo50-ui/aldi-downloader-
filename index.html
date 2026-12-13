@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aldi Downloader - IG Reels</title>
+<style>body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:20px}input{width:90%;padding:14px;border-radius:12px;border:none;margin:10px 0}button{padding:14px 28px;border:none;border-radius:12px;background:#E1306C;color:#fff;font-weight:bold;font-size:16px}img{max-width:100%;border-radius:12px;margin-top:15px}a.dl{display:block;background:#00c853;color:#fff;padding:14px;border-radius:12px;margin-top:12px;text-decoration:none;font-weight:bold}</style></head>
+<body><h1>🔥 Aldi Downloader</h1><p>Paste link IG Reels di bawah</p>
+<input id="u" placeholder="https://www.instagram.com/reel/...">
+<br><button onclick="dl()">DOWNLOAD</button>
+<p id="st"></p><div id="out"></div>
+<script>
+async function dl(){
+let url=document.getElementById('u').value.trim();
+if(!url) return alert('Paste link dulu!');
+document.getElementById('st').innerText='⏳ Lagi ngambil video...';
+let r=await fetch('https://aldi-downloader.vercel.app/api/download?url='+encodeURIComponent(url));
+let j=await r.json();
+if(j.error){document.getElementById('st').innerText='❌ '+j.error;return;}
+document.getElementById('st').innerText='✅ Ketemu!';
+document.getElementById('out').innerHTML=(j.thumbnail?'<img src="'+j.thumbnail+'">':'')+'<a class="dl" href="'+j.video+'" target="_blank" download>⬇ DOWNLOAD VIDEO</a><p>Kalau video kebuka, tekan titik 3 > Download</p>';
+}
+</script></body></html>
