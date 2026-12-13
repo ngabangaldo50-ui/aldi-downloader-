@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aldi Downloader</title>
-<style>body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:20px}input{width:90%;padding:14px;border-radius:12px;border:none;margin:10px 0}button{padding:14px 28px;border:none;border-radius:12px;background:#E1306C;color:#fff;font-weight:bold;font-size:16px}img{max-width:100%;border-radius:12px;margin-top:15px}a.dl{display:block;background:#00c853;color:#fff;padding:14px;border-radius:12px;margin-top:12px;text-decoration:none;font-weight:bold}</style></head>
+<style>body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:20px}input{width:90%;padding:14px;border-radius:12px;border:none;margin:10px 0}button{padding:14px 28px;border:none;border-radius:12px;background:#E1306C;color:#fff;font-weight:bold;font-size:16px}img,video{max-width:100%;border-radius:12px;margin-top:15px}a.dl{display:block;background:#00c853;color:#fff;padding:14px;border-radius:12px;margin-top:12px;text-decoration:none;font-weight:bold}</style></head>
 <body><h1>🔥 Aldi Downloader</h1><p>Paste link IG Reels</p>
 <input id="u" placeholder="https://www.instagram.com/reel/...">
 <br><button onclick="dl()">DOWNLOAD</button>
@@ -11,15 +11,17 @@ async function dl(){
 let url=document.getElementById('u').value.trim();
 if(!url) return alert('Paste link dulu!');
 document.getElementById('st').innerText='⏳ Lagi ngambil video...';
+document.getElementById('out').innerHTML='';
 try{
-let r=await fetch('https://aldi-downloader.vercel.app/api/download?url='+encodeURIComponent(url));
+let r=await fetch('/api/download?url='+encodeURIComponent(url));
 let j=await r.json();
 console.log(j);
-let video = j.download_url || j.url || j.data?.url || j.data?.video || j.data?.download_url || (Array.isArray(j.data) ? j.data[0]?.url : null) || j.result?.url;
-let thumb = j.thumbnail || j.data?.thumbnail || j.data?.cover || '';
-if(!video){document.getElementById('st').innerText='❌ Gagal: '+(j.error||j.message||JSON.stringify(j).slice(0,200));return;}
+// Format GetInSaver: items[0].url
+let video = j.items?.[0]?.url || j.items?.[0]?.download_url || j.download_url || j.url || j.data?.url || j.data?.[0]?.url;
+let thumb = j.items?.[0]?.thumbnail || j.thumbnail || j.data?.thumbnail || '';
+if(!video){document.getElementById('st').innerText='❌ Gagal: '+(j.error||j.message||'Video tidak ketemu');return;}
 document.getElementById('st').innerText='✅ Ketemu!';
-document.getElementById('out').innerHTML=(thumb?'<img src="'+thumb+'">':'')+'<a class="dl" href="'+video+'" target="_blank">⬇ DOWNLOAD VIDEO</a>';
+document.getElementById('out').innerHTML=(thumb?'<img src="'+thumb+'">':'')+'<video controls src="'+video+'"></video><a class="dl" href="'+video+'" target="_blank">⬇ DOWNLOAD VIDEO</a>';
 }catch(e){document.getElementById('st').innerText='❌ Error: '+e.message;}
 }
 </script></body></html>
