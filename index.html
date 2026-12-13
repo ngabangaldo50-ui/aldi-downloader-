@@ -9,8 +9,12 @@
 <p id="st"></p><div id="out"></div>
 <script>
 async function dl(){
-let url=document.getElementById('u').value.trim();
+let raw=document.getElementById('u').value.trim();
+// Ambil linknya aja, buang teks "Postingan ini dibagikan..."
+let m = raw.match(/https?:\/\/[^\s]+/);
+let url = m ? m[0] : raw;
 if(!url) return alert('Paste link dulu!');
+document.getElementById('u').value = url;
 document.getElementById('st').innerText='⏳ Lagi ngambil video...';
 document.getElementById('out').innerHTML='';
 try{
@@ -19,7 +23,7 @@ let j=await r.json();
 console.log(j);
 let video = j.items?.[0]?.url || j.items?.[0]?.download_url || j.download_url || j.url || j.data?.url;
 let thumb = j.items?.[0]?.thumbnail || j.thumbnail || j.data?.thumbnail || '';
-if(!video){document.getElementById('st').innerText='❌ Gagal: '+(j.error||j.message||'Video tidak ketemu, coba link lain');return;}
+if(!video){document.getElementById('st').innerText='❌ Gagal: '+(j.message || j.error?.message || j.error || 'Video tidak ketemu, coba link lain');return;}
 document.getElementById('st').innerText='✅ Ketemu!';
 document.getElementById('out').innerHTML=(thumb?'<img src="'+thumb+'">':'')+'<video controls src="'+video+'"></video><a class="dl" href="'+video+'" target="_blank">⬇ DOWNLOAD VIDEO</a>';
 }catch(e){document.getElementById('st').innerText='❌ Error: '+e.message;}
